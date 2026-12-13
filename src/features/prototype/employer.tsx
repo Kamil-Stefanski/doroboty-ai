@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { usePostHog } from "@posthog/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,6 +71,7 @@ export function EmployerJobEditor() {
   const { state, run } = usePrototype();
   const person = currentPerson(state)!;
   const navigate = useNavigate();
+  const posthog = usePostHog();
   const existing = state.jobs.find((x) => x.id === id && x.companyId === person.companyId);
   const [title, setTitle] = useState(existing?.title ?? "");
   const [summary, setSummary] = useState(existing?.summary ?? "");
@@ -128,12 +130,32 @@ export function EmployerJobEditor() {
         parsed.data.salaryMax !== undefined &&
         parsed.data.salaryMin > parsed.data.salaryMax)
     ) {
+      posthog?.logger.warn("job form validation failed", { is_update: Boolean(existing) });
       setError(
         "Sprawdź formularz: tytuł, lokalizacja, podsumowanie (min. 10 znaków), opis (min. 30 znaków) i widełki wynagrodzenia.",
       );
       return;
     }
-    if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+    if (run({ type: "publish", job: parsed.data })) {
+      posthog?.logger.info("job published", {
+        job_id: parsed.data.id,
+        company_id: parsed.data.companyId,
+        is_update: Boolean(existing),
+      });
+      posthog?.capture("job_published", {
+        job_id: parsed.data.id,
+        company_id: parsed.data.companyId,
+        is_update: Boolean(existing),
+        category: parsed.data.category,
+        function: parsed.data.function,
+        remote_status: parsed.data.remoteStatus,
+        seniority: parsed.data.seniority,
+        contract: parsed.data.contract,
+        has_salary: parsed.data.salaryMin !== undefined || parsed.data.salaryMax !== undefined,
+        used_ai_description: Boolean(generated) && description === generated,
+      });
+      navigate("/app/oferty");
+    }
   }
   return (
     <>
@@ -167,6 +189,7 @@ export function EmployerJobEditor() {
             variant="outline"
             disabled={source.trim().length < 20 || title.trim().length < 3}
             onClick={() => {
+              posthog?.capture("job_description_generated", { brief_length: source.trim().length });
               setGenerated(
                 `${title}\n\nO roli\n${source.trim().slice(0, 10000)}\n\nJak pracujemy\nŁączymy potrzeby użytkowników, odpowiedzialne wykorzystanie AI i mierzalne efekty.\n\nProces rekrutacji\nPrześlij aplikację i opowiedz o projekcie, w którym Twoje decyzje wpłynęły na wynik.`,
               );

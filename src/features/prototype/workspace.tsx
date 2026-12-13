@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { usePostHog } from "@posthog/react";
 import { CheckCircle2, FileText } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
 import { BackLink } from "@/components/back-link";
@@ -142,6 +143,7 @@ export function WorkspaceHome() {
 export function ProfilePage({ preview = false }: { preview?: boolean }) {
   const { state, run } = usePrototype();
   const person = currentPerson(state)!;
+  const posthog = usePostHog();
   const [message, setMessage] = useState("");
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -156,8 +158,10 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           location: String(data.get("location")),
         },
       })
-    )
+    ) {
       setMessage("Profil został zapisany.");
+      posthog?.capture("profile_saved", { role: person.role });
+    }
   }
   return (
     <>
@@ -234,6 +238,7 @@ export function ApplyPage() {
   const { state, run } = usePrototype();
   const person = currentPerson(state)!;
   const navigate = useNavigate();
+  const posthog = usePostHog();
   const job = publishedJobs(state).find((x) => x.slug === slug);
   const draft = state.drafts.find((x) => x.jobId === job?.id && x.candidateId === person.id);
   const notes = draft?.notes ?? "";
@@ -284,6 +289,17 @@ export function ApplyPage() {
     if (run({ type: "submit", jobId: job!.id, notes, generated, answer, consent })) {
       submittedOnce.current = true;
       setSubmitted(true);
+      posthog?.logger.info("application submitted", {
+        job_id: job!.id,
+        company_id: job!.companyId,
+      });
+      posthog?.capture("application_submitted", {
+        job_id: job!.id,
+        company_id: job!.companyId,
+        job_category: job!.category,
+        answer_length: answerLength,
+        had_draft: Boolean(draft),
+      });
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const rect = sendButton.current?.getBoundingClientRect();
         if (rect)
@@ -387,8 +403,13 @@ export function ApplyPage() {
                 disabled={submitted}
                 variant="outline"
                 onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer }))
+                  if (run({ type: "draft", jobId: job.id, notes, generated, answer })) {
                     setMessage("Szkic został zapisany.");
+                    posthog?.capture("application_draft_saved", {
+                      job_id: job.id,
+                      company_id: job.companyId,
+                    });
+                  }
                 }}
               >
                 Zapisz szkic
