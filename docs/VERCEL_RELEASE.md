@@ -1,6 +1,6 @@
 # Vercel demonstration releases
 
-The current production version is **posthog-1**, deployment `dpl_BJCp4Mk8XaeAPWpi6g1xGYrgSKZK`, READY at https://doroboty-ai-demo-roan.vercel.app. It adds the optional browser analytics described in SYS-03 while preserving the published prototype flows. Source commit: `67a6d5dcbd10df57ae2129d6dd3d76cc94c7661e` (GitHub push pending Git authentication). All 35 served file hashes and the isolated production browser smoke passed. Public PostHog configuration is compiled into this retained static bundle; first human-event ingestion is not yet confirmed. See [production release evidence](tasks/posthog-production-release.md). The retained demo-1 copy remains available locally as the previous release.
+The current production version is **posthog-1**, deployment `dpl_BJCp4Mk8XaeAPWpi6g1xGYrgSKZK`, READY at https://doroboty-ai-demo-roan.vercel.app. It adds the optional browser analytics described in SYS-03 while preserving the published prototype flows. Source commit: `67a6d5dcbd10df57ae2129d6dd3d76cc94c7661e` (pushed to GitHub main after Git authentication). All 35 served file hashes and the isolated production browser smoke passed. Public PostHog configuration is compiled into this retained static bundle; first human-event ingestion is not yet confirmed. See [production release evidence](tasks/posthog-production-release.md). The retained demo-1 copy remains available locally as the previous release.
 
 ## Historical demo-1 publication and preparation
 
