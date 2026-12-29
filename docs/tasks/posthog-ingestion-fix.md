@@ -21,7 +21,10 @@ An isolated browser fixture using the installed SDK confirmed sdkHasToken=true a
 - The regression failed before the fix and all six analytics tests passed after it. The isolated installed-SDK fixture now reports sdkHasToken=true and sanitizedHasToken=true; its before_send still returns null and non-local network remains blocked.
 - Full ./scripts/verify passed with the real project configuration disabled for automated browser traffic: formatting, immutable kit integrity/six kit tests, lint, types, 44 unit tests, baseline verification, build and all 42 Chromium journeys. Existing Rollup annotation/chunk warnings remain non-fatal.
 - Separate review confirmed the only product-code change is retaining the public token. Person properties, raw URLs, free text, unknown event names and disallowed actions are still removed. No screen, route, state schema or production bot-filter setting changed. FEATURES.md SYS-03 records the transport field explicitly.
-- Publication and actual human-event confirmation are pending.
+- Source fix 7818b8b69f1b14186ccf460d938e370176ddc153 was pushed normally to GitHub main and confirmed with git ls-remote. A production-configured build and release verification passed.
+- Published immutable posthog-2 as deployment dpl_D1chbBgc2rJFkG76HRaVqqmAe2Ev, READY at https://doroboty-ai-demo-roan.vercel.app. Immutable URL: https://doroboty-ai-demo-4ouxtala1-zaczynai.vercel.app. Source fingerprint: 5eda6a27666a2bca30170826f8006f6e782fde4fa08fed5550dd7321de9a4dd1. Only the new JavaScript bundle and entry HTML needed new uploads; the other content-addressed public files were reused. Retained prior releases remain unchanged.
+- Anonymous HTTPS verification matched all 35 files (16,262,511 bytes), root HTML and five non-public 404 paths with normal TLS validation. Evidence: artifacts/publication/posthog2-public-file-check.json.
+- PostHog ingested_event became true. Raw-record inspection showed five pageviews from http://127.0.0.1:3001, with the expected app and route fields. These local events are not evidence of the public site's delivery. Asked the user to reload the corrected public release after 2026-12-29 15:09:23 UTC; public-origin confirmation is pending.
 
 ## Durable lesson
 
