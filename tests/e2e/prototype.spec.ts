@@ -28,7 +28,12 @@ for (const [name, filename] of [
   }) => {
     const external: string[] = [];
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:3106")) external.push(request.url());
+      const url = request.url();
+      // Installed Chrome renders the local PDF with its bundled viewer, not a remote service.
+      const browserPdfResource =
+        url.startsWith("chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/") ||
+        url.startsWith("chrome://resources/");
+      if (!browserPdfResource && !url.startsWith("http://127.0.0.1:3106")) external.push(url);
     });
     await choose(page, name);
     await page.goto("/#/app/profil");
@@ -687,6 +692,8 @@ test("homepage surfaces and marketplace action type roles match the shared refer
 test("process sheet keeps notes across keyboard tabs and saves stage history with focus", async ({
   page,
 }) => {
+  // PDF/keyboard checks and axe share this journey's total execution budget.
+  test.setTimeout(60_000);
   await choose(page, "Karolina Wiśniewska");
   await page.goto("/#/app/kandydaci/application-example");
   const note = page.getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)");

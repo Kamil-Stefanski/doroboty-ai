@@ -28,6 +28,14 @@ Open http://127.0.0.1:3001. No environment file, account, database or additional
 
 Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. AI and scores simulate prepared scenarios. Use example CVs only.
 
+## Optional browser analytics
+
+PostHog is opt-in per build: copy .env.example to .env.local and set VITE_PUBLIC_POSTHOG_KEY and VITE_PUBLIC_POSTHOG_HOST from the intended PostHog project. These are public browser configuration, never a personal or secret API key. Leave either value empty for no analytics requests. Set the same values in Vercel before building a new release; environment changes do not update an existing static deployment.
+
+The SDK tracks sanitized route templates and successful save/draft/submit/stage/withdraw/publish operation names. It excludes form text, CVs, notes, search values, record IDs and persona identification; replay and autocapture are disabled. Visit identifiers are kept in memory and change on reload. Browser delivery needs a human visit and separate confirmation in PostHog Activity. Participant packages include only the empty example, never .env.local.
+
+When running the verification gate with a configured local environment, explicitly set both VITE_PUBLIC_POSTHOG_KEY and VITE_PUBLIC_POSTHOG_HOST to empty strings in the command environment so browser journeys do not send events to the real project. No SDK bot-filter bypass is used.
+
 ## Build and verify
 
 ```sh
@@ -38,4 +46,10 @@ npm run preview
 
 The static output is dist/. Browser checks require an already provisioned Playwright Chromium; starting the app never installs it. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
 
+Local Vercel preparation is documented in [the release guide](docs/VERCEL_RELEASE.md). The selected demonstration can be retained with `npm run release:prepare -- demo-1`, verified with `npm run release:verify -- demo-1` and recovered in an isolated local trial with `npm run release:restore-check -- demo-1`. These commands never deploy or link an account; publishing remains a separate authorized step.
+
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.
+
+## Local project context
+
+This checkout is developed in C:/Users/Kamil/Documents/Code - Projects/Prototype-DorobotyAI. Discovery, decisions and research summaries live separately in [Second Brain](C:/Users/Kamil/Documents/super-brain-main/3-Projects/doroboty-ai/prototypes/README.md). Publication media are local, ignored files under artifacts/publication/2026-12-12. See [the relocation record](docs/tasks/local-folder-relocation.md). These local links describe this workstation; they are not required to build or run the app on another computer.

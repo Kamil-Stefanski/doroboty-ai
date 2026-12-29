@@ -2,6 +2,16 @@ import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
+import {
+  CONTRIBUTION_COMPANY_ID,
+  CONTRIBUTION_JOB_ID,
+  contributionPackets,
+  contributionRole,
+  contributionTrialSchema,
+  packetFor,
+  validTrialAnswers,
+  type Attribution,
+} from "./contribution";
 
 const id = z
   .string()
@@ -113,6 +123,7 @@ const applicationSchema = z.object({
   candidateName: shortText,
   cv: text.min(20),
   answer: text.min(MIN_APPLICATION_ANSWER_LENGTH),
+  portfolio: text.optional(),
   sourceNotes: text,
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
@@ -140,6 +151,7 @@ export const stateSchema = z
     applications: z.array(applicationSchema).max(2000),
     saved: z.array(z.object({ candidateId: id, jobId: id })).max(5000),
     drafts: z.array(draftSchema).max(1000),
+    contributionTrials: z.array(contributionTrialSchema).max(1000).default([]),
   })
   .superRefine((s, ctx) => {
     const problem = (message: string) => ctx.addIssue({ code: "custom", message });
@@ -161,6 +173,28 @@ export const stateSchema = z
         problem("Unknown employer company");
     for (const j of s.jobs) if (!companyIds.has(j.companyId)) problem("Unknown job company");
     const keys = new Set<string>();
+    if (new Set(s.contributionTrials.map((trial) => trial.id)).size !== s.contributionTrials.length)
+      problem("Duplicate contribution trial identifiers");
+    const assignments = new Map<string, string>();
+    for (const trial of s.contributionTrials) {
+      const application = s.applications.find((item) => item.id === trial.applicationId);
+      const reviewer = s.people.find(
+        (item) => item.id === trial.employerId && item.role === "employer",
+      );
+      const assignmentKey = `${trial.employerId}:${trial.participantCode}`;
+      if (assignments.has(assignmentKey) && assignments.get(assignmentKey) !== trial.variant)
+        problem("Inconsistent contribution variant");
+      assignments.set(assignmentKey, trial.variant);
+      if (
+        !application ||
+        !reviewer ||
+        reviewer.companyId !== application.companyId ||
+        !packetFor(application) ||
+        !validTrialAnswers(trial) ||
+        (trial.completedAt && trial.completedAt < trial.startedAt)
+      )
+        problem("Invalid contribution trial");
+    }
     for (const a of s.applications) {
       const key = `${a.candidateId}:${a.jobId}`;
       if (
@@ -213,7 +247,16 @@ export type Action =
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
-  | { type: "company"; name: string; description: string };
+  | { type: "company"; name: string; description: string }
+  | { type: "prepare_contribution" }
+  | {
+      type: "start_contribution";
+      trialId: string;
+      applicationId: string;
+      participantCode: string;
+      variant: "card" | "sources";
+    }
+  | { type: "save_contribution"; trialId: string; answers: Attribution[]; complete: boolean };
 
 export function initialState(): State {
   const state = stateSchema.parse({
@@ -344,6 +387,122 @@ export function transition(
       if (s.jobs[index].companyId !== p.companyId) fail("Nie można zmienić tej oferty.");
       s.jobs[index] = job;
     } else s.jobs.unshift(job);
+  } else if (action.type === "prepare_contribution") {
+    const p = employer();
+    if (p.companyId !== CONTRIBUTION_COMPANY_ID)
+      fail("Ten scenariusz należy do BrightLabs. Wybierz Karolinę Wiśniewską.");
+    const existingJob = s.jobs.find((job) => job.id === CONTRIBUTION_JOB_ID);
+    if (
+      existingJob &&
+      (existingJob.companyId !== p.companyId || existingJob.title !== contributionRole.title)
+    )
+      fail("Identyfikator scenariusza jest już używany przez inną ofertę. Zachowano Twoje dane.");
+    if (!existingJob) {
+      const template = s.jobs.find((job) => job.companyId === p.companyId)!;
+      s.jobs.push(
+        jobSchema.parse({
+          ...template,
+          id: CONTRIBUTION_JOB_ID,
+          slug: CONTRIBUTION_JOB_ID,
+          title: contributionRole.title,
+          summary: contributionRole.task,
+          description: contributionRole.task,
+          category: "build",
+          function: "engineering",
+          publicationStatus: "draft",
+          sourceBrief: "",
+          generatedDescription: "",
+        }),
+      );
+    }
+    for (const packet of contributionPackets) {
+      const existing = s.applications.find((application) => application.id === packet.id);
+      if (existing && !packetFor(existing))
+        fail(
+          "Materiały scenariusza zostały zmienione. Zachowano je; karta wymaga oryginalnych źródeł.",
+        );
+      if (existing) continue;
+      if (s.people.some((person) => person.id === packet.candidateId))
+        fail("Identyfikator przykładowej osoby jest już zajęty. Zachowano Twoje dane.");
+      s.people.push({
+        id: packet.candidateId,
+        role: "candidate",
+        name: packet.name,
+        headline: "AI Engineer · przykład do oceny wkładu",
+        bio: "Fikcyjna osoba do scenariusza karty wkładu.",
+        location: "Warszawa",
+        cv: packet.cv,
+        exampleScore: 72,
+        exampleSummary: "Przykładowe zgłoszenie do oceny na podstawie materiałów.",
+      });
+      s.applications.push(
+        applicationSchema.parse({
+          id: packet.id,
+          candidateId: packet.candidateId,
+          candidateName: packet.name,
+          jobId: CONTRIBUTION_JOB_ID,
+          jobTitle: contributionRole.title,
+          companyId: CONTRIBUTION_COMPANY_ID,
+          answer: packet.answer,
+          cv: packet.cv,
+          portfolio: packet.portfolio,
+          sourceNotes: "",
+          generatedAnswer: "",
+          score: 72,
+          summary: "Przykładowe zgłoszenie do oceny na podstawie materiałów.",
+          stage: "submitted",
+          events: [{ stage: "submitted", at: "2026-12-12T09:00:00.000Z", note: "" }],
+        }),
+      );
+    }
+  } else if (action.type === "start_contribution") {
+    const p = employer();
+    const application = s.applications.find(
+      (item) => item.id === action.applicationId && item.companyId === p.companyId,
+    );
+    if (!application || !packetFor(application))
+      return fail("Brak oryginalnych materiałów do tej oceny.");
+    if (s.contributionTrials.some((trial) => trial.id === action.trialId))
+      fail("Ta próba już istnieje.");
+    if (
+      s.contributionTrials.some(
+        (trial) =>
+          trial.employerId === p.id &&
+          trial.participantCode === action.participantCode &&
+          trial.variant !== action.variant,
+      )
+    )
+      fail(
+        "Ten identyfikator uczestnika ma już inny wariant. Do porównania użyj innej osoby i nowego identyfikatora.",
+      );
+    const packet = packetFor(application)!;
+    s.contributionTrials.push(
+      contributionTrialSchema.parse({
+        id: action.trialId,
+        applicationId: application.id,
+        employerId: p.id,
+        participantCode: action.participantCode,
+        variant: action.variant,
+        presentationVersion: "source-context-v2",
+        startedAt: now,
+        answers: packet.activities.map((activity) => ({
+          activityId: activity.id,
+          owner: "",
+          basis: "",
+        })),
+      }),
+    );
+  } else if (action.type === "save_contribution") {
+    const p = employer();
+    const trial = s.contributionTrials.find(
+      (item) => item.id === action.trialId && item.employerId === p.id,
+    );
+    if (!trial || trial.completedAt) return fail("Ta ocena nie jest dostępna do edycji.");
+    const candidateTrial = contributionTrialSchema.parse({ ...trial, answers: action.answers });
+    if (!validTrialAnswers(candidateTrial, action.complete))
+      fail("Oceń każde działanie i podaj podstawę (minimum 10 znaków).");
+    trial.answers = candidateTrial.answers;
+    if (action.complete) trial.completedAt = now;
   } else if (action.type === "company") {
     const p = employer();
     Object.assign(

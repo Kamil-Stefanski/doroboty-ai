@@ -4,17 +4,9 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
-
-export function downloadText(name: string, text: string, type = "application/json") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { downloadText } from "./download";
+import { SupportInfo } from "./support";
+export { downloadText } from "./download";
 export function SettingsPage() {
   const { state, reset, importState, original } = usePrototype();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
@@ -39,8 +31,7 @@ export function SettingsPage() {
   }
   function confirm() {
     if (pending === "reset") {
-      reset();
-      setMessage("Przywrócono scenariusz początkowy.");
+      if (reset()) setMessage("Przywrócono scenariusz początkowy.");
     } else if (importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
     }
@@ -54,6 +45,7 @@ export function SettingsPage() {
         <p>
           Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
           Twoich danych. Eksport pozwala przekazać scenariusz lub zachować kopię przed resetem.
+          Zapis, eksport i import mają wspólny limit 2 MB. Edycję prowadź w jednej karcie.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -100,6 +92,7 @@ export function SettingsPage() {
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
         </p>
       </section>
+      <SupportInfo />
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(v) => {
@@ -131,6 +124,13 @@ export function PrivacyPage() {
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
+        </p>
+        <p>
+          Gdy pomiar jest włączony w konfiguracji tej wersji, PostHog zbiera odsłony stron i nazwy
+          zakończonych działań, np. zapisanie oferty lub wysłanie aplikacji. Pomiar nie obejmuje
+          treści formularzy, CV, notatek, wyszukiwanych fraz ani identyfikatorów rekordów.
+          Nagrywanie sesji jest wyłączone. Losowy identyfikator wizyty pozostaje w pamięci karty i
+          zmienia się po jej ponownym załadowaniu; nie jest to profil wybranej osoby scenariusza.
         </p>
       </div>
     </section>

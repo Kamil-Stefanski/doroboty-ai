@@ -1,0 +1,286 @@
+/* Scoped host compositions of Poster People reading surfaces and existing controls. */
+.contribution-setup {
+  max-width: 1080px;
+}
+.contribution-setup > .context-back {
+  margin-bottom: 20px;
+}
+.contribution-lead {
+  max-width: 760px;
+  margin: 0 0 30px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.contribution-brief {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.contribution-brief h2 {
+  margin: 0;
+}
+.contribution-brief > p {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.contribution-brief [data-slot="button"] {
+  max-width: 100%;
+  white-space: normal;
+}
+.contribution-eyebrow {
+  display: block;
+  font: 600 12px/1.5 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gui-text-muted);
+}
+.contribution-settings,
+.contribution-packets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+.contribution-context {
+  margin-top: 28px;
+  padding-left: 20px;
+  border-left: 3px solid var(--gui-text);
+  max-width: 900px;
+}
+.contribution-context h2 {
+  font-size: 28px;
+  margin: 8px 0 12px;
+}
+.contribution-context p {
+  font-size: 15px;
+  line-height: 1.75;
+}
+.contribution-card h3,
+.contribution-review h3 {
+  margin: 10px 0 14px;
+}
+.contribution-card > .record-caption {
+  margin-bottom: 24px;
+}
+.contribution-facts {
+  margin: 0;
+}
+.contribution-facts > div {
+  padding: 22px 0;
+  border-top: 1px solid var(--gui-edge);
+}
+.contribution-facts dt {
+  font: 600 14px/1.5 var(--font-body);
+  margin-bottom: 10px;
+}
+.contribution-facts dd {
+  margin: 0;
+}
+.contribution-evidence {
+  margin: 18px 0 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--background);
+}
+.contribution-evidence figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.contribution-evidence blockquote {
+  margin: 12px 0 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--gui-text);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.contribution-source-action[data-slot="button"] {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+.contribution-source-reader {
+  grid-area: source;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: min(760px, calc(100dvh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--gui-text);
+  border-radius: 24px;
+  background: var(--gui-surface);
+}
+.contribution-reader-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px;
+  border-bottom: 1px solid var(--gui-edge);
+  flex-shrink: 0;
+}
+.contribution-reader-header > div {
+  min-width: 0;
+}
+.contribution-reader-header h2,
+.contribution-reader-header [data-slot="dialog-title"] {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.contribution-reader-header h2:focus {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 3px;
+}
+.contribution-reader-header button:focus-visible {
+  outline: 3px solid var(--gui-focus);
+  outline-offset: 3px;
+}
+.contribution-reader-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+}
+.contribution-reader-scroll:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: -4px;
+}
+.contribution-reader-claim {
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--gui-edge);
+}
+.contribution-reader-claim p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.contribution-reader-text {
+  margin-top: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.contribution-reader-text mark {
+  color: var(--gui-text);
+  background: var(--gui-color-1-transparent);
+}
+.contribution-reader-footer {
+  padding: 16px 22px;
+  border-top: 1px solid var(--gui-edge);
+  flex-shrink: 0;
+}
+.contribution-source-dialog[data-slot="dialog-content"] {
+  animation: none;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  inset: 12px;
+  width: auto;
+  max-width: none;
+  height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 24px);
+  transform: none;
+  translate: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gui-text);
+  border-radius: 24px;
+  background: var(--gui-surface);
+  box-shadow: none;
+}
+@media (min-width: 1200px) {
+  .recruiting-layout-with-source {
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    grid-template-areas: "sheet source" "margin margin";
+    gap: 24px;
+  }
+  .recruiting-layout-with-source .recruiting-margin {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .recruiting-layout-with-source .record-summary {
+    margin-top: 0;
+  }
+}
+.contribution-assignment {
+  min-width: 0;
+  margin: 26px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--gui-edge);
+}
+.contribution-assignment legend {
+  max-width: 100%;
+  padding-right: 8px;
+  font: 600 15px/1.6 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.contribution-assignment .field {
+  margin-top: 16px;
+}
+.contribution-assignment textarea {
+  margin-top: 0;
+}
+.contribution-review > .record-caption {
+  margin-top: 14px;
+}
+.contribution-review h3:focus {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 5px;
+}
+.contribution-trials {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+.contribution-trials li {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--gui-edge);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.contribution-trials a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .contribution-settings,
+  .contribution-packets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .contribution-lead {
+    font-size: 16px;
+  }
+  .contribution-context {
+    padding-left: 14px;
+  }
+  .contribution-context h2 {
+    font-size: 26px;
+  }
+  .contribution-context p {
+    font-size: 14px;
+  }
+}

@@ -17,6 +17,8 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { ContributionSetup } from "./contribution-view";
+import { AnalyticsPageviews } from "../analytics/analytics-pageviews";
 function AppRoutes() {
   return (
     <Routes>
@@ -126,6 +128,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="app/badanie-wkladu"
+          element={
+            <RequireRole role="employer">
+              <ContributionSetup />
+            </RequireRole>
+          }
+        />
+        <Route
           path="app/kandydaci/:id"
           element={
             <RequireRole role="employer">
@@ -151,6 +161,7 @@ export function App() {
   return (
     <PrototypeProvider>
       <HashRouter>
+        <AnalyticsPageviews />
         <AppRoutes />
       </HashRouter>
     </PrototypeProvider>

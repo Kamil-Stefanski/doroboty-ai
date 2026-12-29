@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { Button } from "@/components/ui/button";
 
-type RecordSection = { value: string; label: string; content: ReactNode };
+export type RecordSection = { value: string; label: string; content: ReactNode };
 
 export function RecordSheet({
   label,

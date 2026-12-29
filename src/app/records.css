@@ -8,6 +8,7 @@
 }
 .record-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   border-bottom: 1px solid #d8d5d1;
   margin-bottom: 22px;

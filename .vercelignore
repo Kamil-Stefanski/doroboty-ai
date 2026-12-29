@@ -1,0 +1,19 @@
+# Source-build fallback only. Preferred release uses the isolated prebuilt bundle.
+/*
+!/src
+!/public
+!/docs
+/docs/*
+!/docs/design-system
+/docs/design-system/*
+!/docs/design-system/agent-kit
+/docs/design-system/agent-kit/*
+!/docs/design-system/agent-kit/assets
+!/package.json
+!/package-lock.json
+!/index.html
+!/tokens.css
+!/vite.config.ts
+!/tsconfig.json
+!/.nvmrc
+!/vercel.json

@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
-import { RecordSheet } from "@/components/record-sheet";
+import { RecordSheet, type RecordSection } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { stageLabels, type Application, type Stage } from "./model";
@@ -21,10 +21,22 @@ export function ApplicationRecord({
   statusRef,
   children,
   footer,
+  leadingSections = [],
+  context: extraContext,
+  showScore = true,
+  sourcePanel,
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "cv"
+    | "score"
+    | "summary"
+    | "portfolio"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -32,6 +44,10 @@ export function ApplicationRecord({
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
+  leadingSections?: RecordSection[];
+  context?: ReactNode;
+  showScore?: boolean;
+  sourcePanel?: ReactNode;
 }) {
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
@@ -55,7 +71,7 @@ export function ApplicationRecord({
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
             {stageLabels[application.stage]}
           </span>
-          <MatchScore score={application.score} />
+          {showScore && <MatchScore score={application.score} />}
           {submitted && (
             <span>
               Złożona:{" "}
@@ -64,10 +80,12 @@ export function ApplicationRecord({
           )}
         </div>
       </header>
-      <div className="recruiting-layout">
+      {extraContext}
+      <div className={`recruiting-layout${sourcePanel ? " recruiting-layout-with-source" : ""}`}>
         <RecordSheet
           label={candidate ? "Twoja wysłana aplikacja" : "Materiały kandydata"}
           sections={[
+            ...leadingSections,
             {
               value: "answer",
               label: "Odpowiedź",
@@ -93,11 +111,26 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...(application.portfolio
+              ? [
+                  {
+                    value: "portfolio",
+                    label: "Portfolio",
+                    content: (
+                      <>
+                        <h3>Przesłany fragment portfolio</h3>
+                        <p>{application.portfolio}</p>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
           ]}
           footer={footer}
         >
           {children}
         </RecordSheet>
+        {sourcePanel}
         <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
           <section aria-labelledby="process-heading">
             <h2 id="process-heading">Historia procesu</h2>
