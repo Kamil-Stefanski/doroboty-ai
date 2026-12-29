@@ -1,4 +1,8 @@
-# Vercel demonstration release — demo-1 published
+# Vercel demonstration releases
+
+The current production version is **posthog-1**, deployment `dpl_BJCp4Mk8XaeAPWpi6g1xGYrgSKZK`, READY at https://doroboty-ai-demo-roan.vercel.app. It adds the optional browser analytics described in SYS-03 while preserving the published prototype flows. Source commit: `67a6d5dcbd10df57ae2129d6dd3d76cc94c7661e` (GitHub push pending Git authentication). All 35 served file hashes and the isolated production browser smoke passed. Public PostHog configuration is compiled into this retained static bundle; first human-event ingestion is not yet confirmed. See [production release evidence](tasks/posthog-production-release.md). The retained demo-1 copy remains available locally as the previous release.
+
+## Historical demo-1 publication and preparation
 
 Current public address: https://doroboty-ai-demo-roan.vercel.app. Production deployment `dpl_6gdjs5b6v2kVSqv9veCUTmM6fP7o` is READY. Kamil authorized this first publication after the target, retained files and available Hobby allowances were checked. Exactly 35 ready static files were uploaded through the authenticated API, with application compilation/install disabled. Anonymous HTTPS hashes and the main browser journey match the selected `demo-1` copy. See [publication evidence](tasks/first-vercel-publication.md) for actual checks and remaining monitoring/recovery gaps. Earlier preparation-only statements below describe prerequisites, not a prohibition against this separately authorized release.
 

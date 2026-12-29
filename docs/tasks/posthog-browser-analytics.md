@@ -35,3 +35,5 @@ Reviewed FEATURES.md and updated SYS-03, related infrastructure limits and the l
 ## First-event confirmation
 
 The first sandboxed development server did not respond to browser requests. Stopped that process and restarted Vite outside the sandbox; verified HTTP 200 and the expected loaded environment configuration. The user confirmed the page works after refresh. Project ingestion remained false during subsequent checks; requested one visit from an ordinary Chrome/Edge browser outside the Codex preview with blocking disabled. Delivery is not yet confirmed. Automated test passes are not ingestion evidence.
+
+The user subsequently authorized GitHub delivery and production publication. The PostHog-enabled static version is now published; the source commit is local pending Git authentication. See [production release evidence](posthog-production-release.md) for deployment identity, exact-file and browser checks, and remaining ingestion confirmation. The no-publication statements above describe the initial setup task only.
