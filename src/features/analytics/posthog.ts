@@ -29,6 +29,7 @@ const routes = [
 ];
 const actions = ["toggle_saved", "draft", "submit", "stage", "withdraw", "publish"] as const;
 const safeProperties = [
+  "token", // Public SDK project routing, required by ingestion.
   "distinct_id",
   "$session_id",
   "$window_id",

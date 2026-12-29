@@ -13,6 +13,29 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("browser analytics boundaries", () => {
+  it("preserves SDK project routing while removing private fields for both event types", async () => {
+    const { sanitizeEvent } = await import("./posthog");
+    for (const name of ["$pageview", "prototype_action"]) {
+      const event: CaptureResult = {
+        event: name,
+        uuid: "wire-contract",
+        properties: {
+          token: "public-project-token",
+          distinct_id: "random-visit-id",
+          route: "/oferty",
+          action: "submit",
+          answer: "private answer",
+          $referrer: "https://private.test/?secret=value",
+        },
+      };
+      const result = sanitizeEvent(event);
+      expect(result?.properties.token).toBe("public-project-token");
+      expect(result?.properties.distinct_id).toBe("random-visit-id");
+      expect(result?.properties).not.toHaveProperty("answer");
+      expect(result?.properties).not.toHaveProperty("$referrer");
+    }
+  });
+
   it("stays off without complete configuration and isolates initialization failure", async () => {
     const analytics = await import("./posthog");
     expect(analytics.initializeAnalytics("", "")).toBe(false);
