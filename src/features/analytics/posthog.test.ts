@@ -3,6 +3,7 @@ import type { CaptureResult } from "posthog-js";
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn() }));
 vi.mock("posthog-js", () => ({ default: sdk }));
+vi.mock("posthog-js/dist/posthog-recorder", () => ({}));
 
 beforeEach(() => {
   vi.resetModules();
@@ -51,7 +52,7 @@ describe("browser analytics boundaries", () => {
     expect(analytics.initializeAnalytics("public-token", "https://example.test")).toBe(false);
   });
 
-  it("initializes once and disables automatic collection and persistent identity", async () => {
+  it("initializes once with masked capture and replay while excluding unrelated collection", async () => {
     const { initializeAnalytics } = await import("./posthog");
     initializeAnalytics("public-token", "https://example.test");
     initializeAnalytics("public-token", "https://example.test");
@@ -59,16 +60,94 @@ describe("browser analytics boundaries", () => {
     expect(sdk.init).toHaveBeenCalledWith(
       "public-token",
       expect.objectContaining({
-        autocapture: false,
+        autocapture: expect.objectContaining({
+          capture_copied_text: false,
+          capture_value_css_selector_allowlist: [],
+        }),
+        mask_all_text: true,
+        mask_all_element_attributes: true,
         capture_pageview: false,
         capture_exceptions: false,
-        disable_session_recording: true,
+        disable_session_recording: false,
+        session_recording: expect.objectContaining({
+          maskAllInputs: true,
+          maskTextSelector: "*",
+          recordHeaders: false,
+          recordBody: false,
+        }),
         persistence: "memory",
         person_profiles: "never",
         disable_external_dependency_loading: true,
-        advanced_disable_decide: true,
+        advanced_disable_flags: false,
+        advanced_disable_feature_flags: true,
       }),
     );
+  });
+
+  it("keeps structural autocapture metadata and removes labels, attributes and values", async () => {
+    const analytics = await import("./posthog");
+    analytics.trackPageview("/aplikuj/private-job-id");
+    const result = analytics.sanitizeEvent({
+      event: "$autocapture",
+      uuid: "capture",
+      properties: {
+        token: "public-project-token",
+        $event_type: "change",
+        $input_value: "PRIVATE_CANARY",
+        $el_text: "PRIVATE_CANARY",
+        $elements_chain: "PRIVATE_CANARY",
+        $elements: [
+          {
+            tag_name: "textarea",
+            nth_child: 2,
+            nth_of_type: 1,
+            attr__value: "PRIVATE_CANARY",
+            attr__id: "PRIVATE_CANARY",
+            $el_text: "PRIVATE_CANARY",
+          },
+          { tag_name: "private-name", nth_child: 1 },
+        ],
+      },
+    });
+    expect(result?.properties.route).toBe("/aplikuj/:slug");
+    expect(result?.properties.token).toBe("public-project-token");
+    expect(result?.properties.$event_type).toBe("change");
+    expect(result?.properties.$elements).toEqual([
+      { tag_name: "textarea", nth_child: 2, nth_of_type: 1 },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_CANARY");
+    expect(
+      analytics.sanitizeEvent({
+        event: "$autocapture",
+        uuid: "copy",
+        properties: { $event_type: "copy" },
+      }),
+    ).toBeNull();
+  });
+
+  it("preserves masked snapshot protocol and drops unrelated metadata", async () => {
+    const { sanitizeEvent } = await import("./posthog");
+    const snapshot = [{ type: 2, data: { node: { textContent: "***" } }, timestamp: 123 }];
+    const result = sanitizeEvent({
+      event: "$snapshot",
+      uuid: "snapshot",
+      $set: { name: "PRIVATE_CANARY" },
+      properties: {
+        token: "public-project-token",
+        distinct_id: "visit",
+        $session_id: "session",
+        $window_id: "window",
+        $snapshot_bytes: 123,
+        $snapshot_data: snapshot,
+        $snapshot_host: "PRIVATE_CANARY",
+        $current_url: "PRIVATE_CANARY",
+        answer: "PRIVATE_CANARY",
+      },
+    });
+    expect(result?.properties.$snapshot_data).toBe(snapshot);
+    expect(result?.properties.token).toBe("public-project-token");
+    expect(result?.properties.$session_id).toBe("session");
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_CANARY");
   });
 
   it("deduplicates StrictMode effects while tracking later navigation and back", async () => {

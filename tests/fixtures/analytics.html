@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <title>PRIVATE_CANARY_TITLE</title>
+  </head>
+  <body>
+    <p title="PRIVATE_CANARY_ATTRIBUTE">PRIVATE_CANARY_NOTE</p>
+    <form>
+      <label
+        >PRIVATE_CANARY_LABEL<input aria-label="Answer" value="PRIVATE_CANARY_INITIAL"
+      /></label>
+      <textarea aria-label="Note">PRIVATE_CANARY_TEXTAREA</textarea>
+      <input type="password" aria-label="Password" value="PRIVATE_CANARY_PASSWORD" />
+      <input type="file" aria-label="CV" />
+      <select aria-label="Choice">
+        <option value="PRIVATE_CANARY_SELECT">PRIVATE_CANARY_OPTION</option>
+      </select>
+      <button type="button" title="PRIVATE_CANARY_BUTTON">PRIVATE_CANARY_CLICK</button>
+    </form>
+    <div contenteditable>PRIVATE_CANARY_EDITABLE</div>
+    <div data-ph-private>PRIVATE_CANARY_PRIVATE</div>
+    <script type="module">
+      import posthog from "posthog-js";
+      import { initializeAnalytics, trackPageview } from "/src/features/analytics/posthog.ts";
+      import { replayPrivacy } from "/src/features/analytics/privacy.ts";
+      initializeAnalytics("phc_offline_masked_only", "https://posthog.invalid");
+      // Only this isolated fake project bypasses automation filtering/compression.
+      posthog.set_config({
+        opt_out_useragent_filter: true,
+        disable_compression: true,
+        request_batching: false,
+        session_recording: { ...replayPrivacy, compress_events: false },
+      });
+      trackPageview("/app/aplikacje/PRIVATE_CANARY_ID");
+      window.analyticsFixture = {
+        recording: () => posthog.sessionRecordingStarted(),
+        stop: () => posthog.stopSessionRecording(),
+      };
+    </script>
+  </body>
+</html>

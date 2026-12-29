@@ -126,11 +126,13 @@ export function PrivacyPage() {
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
         </p>
         <p>
-          Gdy pomiar jest włączony w konfiguracji tej wersji, PostHog zbiera odsłony stron i nazwy
-          zakończonych działań, np. zapisanie oferty lub wysłanie aplikacji. Pomiar nie obejmuje
-          treści formularzy, CV, notatek, wyszukiwanych fraz ani identyfikatorów rekordów.
-          Nagrywanie sesji jest wyłączone. Losowy identyfikator wizyty pozostaje w pamięci karty i
-          zmienia się po jej ponownym załadowaniu; nie jest to profil wybranej osoby scenariusza.
+          Gdy pomiar jest włączony w konfiguracji tej wersji, PostHog zbiera odsłony, kliknięcia i
+          nazwy zakończonych działań, np. zapisanie oferty lub wysłanie aplikacji. Włączone są
+          nagrania sesji z maskowaniem wartości formularzy i tekstu strony, także wyświetlanych
+          odpowiedzi i notatek. Pliki, podglądy CV, multimedia i edytowalne fragmenty są wyłączone z
+          nagrywania. Pomiar nie wysyła treści pól, wyszukiwanych fraz ani identyfikatorów rekordów.
+          Losowy identyfikator wizyty pozostaje w pamięci karty i zmienia się po jej ponownym
+          załadowaniu; nie jest to profil wybranej osoby scenariusza.
         </p>
       </div>
     </section>
